@@ -1,0 +1,46 @@
+# Secret-clean gate. Never commit any of these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets/
+credentials/
+*.token
+
+# Agent / sandbox runtime state
+.openclaw/
+.openshell/
+openshell-state/
+.config/openshell/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+logs/
+*.log
+
+# Recording scratch (raw captures are swept before anything is kept)
+recordings/raw/
+*.cast.tmp
+*.mkv
+*.mov
+
+# Tooling
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+build/
+.DS_Store
+Thumbs.db
+openclaw/openclaw.json5
+artifacts/

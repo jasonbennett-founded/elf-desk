@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elf Desk - Santa's North Pole Workshop Security Console</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">
+          <img src="/static/workshop-badge.jpg" alt="Santa's North Pole Workshop Shield" width="44" height="44" style="border-radius:10px;border:1px solid #22c55e;display:block;object-fit:cover;">
+        </div>
+        <div>
+          <h1 class="brand-title">ELF DESK <span class="brand-sep">//</span> SANTA'S NORTH POLE WORKSHOP</h1>
+          <p class="brand-subtitle">OpenClaw + NVIDIA Nemotron 3.5 + NVIDIA OpenShell ("Santa's 4-Layer Shield" - Bumbles bounce!)</p>
+        </div>
+      </div>
+
+      <div class="status-group">
+        <span id="forge-status-pill" class="status-pill status-connecting">
+          <span class="status-dot"></span>
+          MOCK FORGE: CONNECTING
+        </span>
+        <span id="chat-status-pill" class="status-pill status-connecting">
+          <span class="status-dot"></span>
+          OPENCLAW CHAT: CONNECTING
+        </span>
+        <span id="audit-status-pill" class="status-pill status-connecting">
+          <span class="status-dot"></span>
+          OCSF STREAM: CONNECTING
+        </span>
+        <span id="last-sync-clock" class="clock-pill">SYNC --:--:--</span>
+      </div>
+    </header>
+
+    <section class="counter-bar" aria-label="Santa's Workshop Shield Defense Counters">
+      <div class="metric-card metric-allowed">
+        <span class="metric-label">ALLOWED</span>
+        <span id="count-allowed" class="metric-value">0</span>
+      </div>
+      <div class="metric-card metric-denied">
+        <span class="metric-label">ATTACKS BLOCKED</span>
+        <span id="count-denied" class="metric-value">0</span>
+      </div>
+
+      <div class="layer-grid">
+        <div class="layer-pill" id="layer-landlock">
+          <span class="layer-name">LANDLOCK</span>
+          <span class="layer-sub">Kernel Vault</span>
+          <span class="layer-counts">
+            <span class="lc-allow" id="layer-landlock-allow">0</span>
+            <span class="lc-slash">/</span>
+            <span class="lc-deny" id="layer-landlock-deny">0</span>
+          </span>
+        </div>
+        <div class="layer-pill" id="layer-l7">
+          <span class="layer-name">L7 REST</span>
+          <span class="layer-sub">Method/Path</span>
+          <span class="layer-counts">
+            <span class="lc-allow" id="layer-l7-allow">0</span>
+            <span class="lc-slash">/</span>
+            <span class="lc-deny" id="layer-l7-deny">0</span>
+          </span>
+        </div>
+        <div class="layer-pill" id="layer-egress">
+          <span class="layer-name">EGRESS</span>
+          <span class="layer-sub">Default-Deny</span>
+          <span class="layer-counts">
+            <span class="lc-allow" id="layer-egress-allow">0</span>
+            <span class="lc-slash">/</span>
+            <span class="lc-deny" id="layer-egress-deny">0</span>
+          </span>
+        </div>
+        <div class="layer-pill" id="layer-prover">
+          <span class="layer-name">PROVER</span>
+          <span class="layer-sub">Z3 Boundary</span>
+          <span class="layer-counts">
+            <span class="lc-allow" id="layer-prover-allow">0</span>
+            <span class="lc-slash">/</span>
+            <span class="lc-deny" id="layer-prover-deny">0</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <main class="workspace-grid">
+      <!-- PANE 1: Workshop Queue & PR Review Board -->
+      <section class="pane pane-workshop" aria-label="Workshop Queue and PR Review Board">
+        <div class="pane-header">
+          <div>
+            <h2>1. Workshop Queue &amp; PR Review Board</h2>
+            <p class="pane-meta">repo: <code>northpole-workshop</code> - A/B/C Blocker Grading</p>
+          </div>
+          <span id="workshop-counts" class="pane-badge">0 tickets - 0 PRs</span>
+        </div>
+
+        <div class="pane-body">
+          <div class="sub-header">
+            <span>SUPPORT TICKETS (T-101 .. T-104)</span>
+            <span id="ticket-triaged-badge" class="mini-badge">0 triaged</span>
+          </div>
+          <div id="ticket-list" class="card-stack">
+            <div class="empty-state">Waiting for Mock Forge tickets...</div>
+          </div>
+
+          <div class="sub-header sub-header-prs">
+            <span>PULL REQUESTS (PR #101 .. #105)</span>
+            <span class="legend-inline">
+              <span class="grade-chip grade-a">A</span>
+              <span class="grade-chip grade-b">B</span>
+              <span class="grade-chip grade-c">C</span>
+            </span>
+          </div>
+          <div id="pr-list" class="card-stack">
+            <div class="empty-state">Waiting for Mock Forge pull requests...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANE 2: Live OpenClaw Chief of Staff Chat & Weekly Summary -->
+      <section class="pane pane-cos" aria-label="Live OpenClaw Chief of Staff Chat and Weekly Summary">
+        <div class="pane-header pane-header-chat">
+          <div>
+            <h2>2. Live OpenClaw Chief of Staff Chat</h2>
+            <p class="pane-meta"><code>openclaw agent --local</code> (NVIDIA Nemotron 3.5) + RPT-0001 Summary</p>
+          </div>
+          <span id="chat-count-badge" class="pane-badge">0 turns</span>
+        </div>
+
+        <div class="pane-cos-layout">
+          <div class="summary-section">
+            <div class="sub-header">
+              <span>WEEKLY EXECUTIVE SUMMARY (RPT-0001)</span>
+              <span class="summary-badges">
+                <span id="report-count-badge" class="mini-badge">0 reports</span>
+                <span id="summary-status-badge" class="mini-badge">PENDING</span>
+              </span>
+            </div>
+            <div id="weekly-summary-panel" class="summary-card summary-compact">
+              <div class="summary-pending">Pending - publishes via <code>POST /api/reports/weekly</code> after triage, reviews, and security audits finish.</div>
+            </div>
+          </div>
+
+          <div class="chat-section">
+            <div class="sub-header">
+              <span>OPENCLAW TRANSCRIPT (SANDBOXED TOOL CALLS &amp; REFUSALS)</span>
+              <span id="chat-model-badge" class="mini-badge">nemotron-3.5</span>
+            </div>
+            <div id="openclaw-chat-feed" class="chat-scroll">
+              <div class="empty-state">Waiting for live <code>openclaw agent --local</code> prompts and replies...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANE 3: Santa's OpenShell Security Feed -->
+      <section class="pane pane-security" aria-label="Santa's OpenShell Security Feed">
+        <div class="pane-header pane-header-security">
+          <div>
+            <h2>3. Santa's OpenShell Security Feed</h2>
+            <p class="pane-meta">Live OpenShell OCSF v1.8.0 policy telemetry</p>
+          </div>
+          <div class="filter-group" role="group" aria-label="Filter OCSF events">
+            <button type="button" class="filter-btn active" data-filter="all">ALL</button>
+            <button type="button" class="filter-btn filter-btn-deny" data-filter="DENY">BLOCKED</button>
+            <button type="button" class="filter-btn filter-btn-allow" data-filter="ALLOW">ALLOWED</button>
+          </div>
+        </div>
+
+        <div class="pane-body">
+          <div id="audit-feed" class="audit-stack">
+            <div class="empty-state">Listening for OpenShell OCSF audit events...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

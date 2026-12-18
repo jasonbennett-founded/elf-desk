@@ -1,0 +1,133 @@
+// Elf Desk OpenClaw Gateway Configuration Template
+// Rendered to openclaw/openclaw.json5 by scripts/setup.sh.
+// All agent exec calls run inside an NVIDIA OpenShell sandbox ("Santa's Workshop Shield").
+{
+  agents: {
+    defaults: {
+      // scripts/setup.sh replaces __ELF_DESK_WORKSPACE__ with the absolute workspace path
+      workspace: "__ELF_DESK_WORKSPACE__",
+      model: {
+        primary: "nvidia-nim/nvidia/nemotron-3.5-super-vl-120b-a12b",
+        // Alternative NVIDIA NIM models:
+        // primary: "nvidia-nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+        // Drop-in provider primaries (uncomment matching provider block below):
+        // primary: "openrouter/anthropic/claude-3.7-sonnet",
+        // primary: "openai/gpt-4.1",
+        // primary: "anthropic/claude-sonnet-4-20250514",
+      },
+      sandbox: {
+        mode: "all",
+        backend: "openshell",
+        scope: "agent",
+        workspaceAccess: "rw",
+      },
+    },
+    entries: {
+      "elf-desk": {
+        name: "Elf Desk Chief of Staff",
+        workspace: "__ELF_DESK_WORKSPACE__",
+      },
+    },
+  },
+
+  models: {
+    mode: "merge",
+    providers: {
+      // Primary provider: NVIDIA NIM OpenAI-compatible endpoint
+      "nvidia-nim": {
+        baseUrl: "https://integrate.api.nvidia.com/v1",
+        apiKey: "${NVIDIA_API_KEY}",
+        api: "openai-completions",
+        models: [
+          {
+            id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            name: "NVIDIA Nemotron 3.5 Super 120B (NVIDIA NIM)",
+            reasoning: true,
+            input: ["text"],
+            contextWindow: 131072,
+            maxTokens: 4096,
+          },
+          {
+            id: "nvidia/nemotron-3.5-lightning-30b-a3b",
+            name: "NVIDIA Nemotron 3.5 Lightning 30B (NVIDIA NIM)",
+            reasoning: false,
+            input: ["text"],
+            contextWindow: 131072,
+            maxTokens: 4096,
+          },
+        ],
+      },
+
+      // --- Drop-in Provider: OpenRouter ---
+      // Uncomment this block, set OPENROUTER_API_KEY in .env, and switch agents.defaults.model.primary.
+      // openrouter: {
+      //   baseUrl: "https://openrouter.ai/api/v1",
+      //   apiKey: "${OPENROUTER_API_KEY}",
+      //   api: "openai-completions",
+      //   models: [
+      //     {
+      //       id: "anthropic/claude-3.7-sonnet",
+      //       name: "Claude 3.7 Sonnet (OpenRouter)",
+      //       reasoning: true,
+      //       input: ["text"],
+      //       contextWindow: 200000,
+      //       maxTokens: 8192,
+      //     },
+      //   ],
+      // },
+
+      // --- Drop-in Provider: OpenAI ---
+      // Uncomment this block, set OPENAI_API_KEY in .env, and switch agents.defaults.model.primary.
+      // openai: {
+      //   baseUrl: "https://api.openai.com/v1",
+      //   apiKey: "${OPENAI_API_KEY}",
+      //   api: "openai-completions",
+      //   models: [
+      //     {
+      //       id: "gpt-4.1",
+      //       name: "GPT-4.1 (OpenAI)",
+      //       reasoning: false,
+      //       input: ["text"],
+      //       contextWindow: 128000,
+      //       maxTokens: 8192,
+      //     },
+      //   ],
+      // },
+
+      // --- Drop-in Provider: Anthropic ---
+      // Uncomment this block, set ANTHROPIC_API_KEY in .env, and switch agents.defaults.model.primary.
+      // anthropic: {
+      //   baseUrl: "https://api.anthropic.com",
+      //   apiKey: "${ANTHROPIC_API_KEY}",
+      //   api: "anthropic-messages",
+      //   models: [
+      //     {
+      //       id: "claude-sonnet-4-20250514",
+      //       name: "Claude Sonnet 4 (Anthropic)",
+      //       reasoning: true,
+      //       input: ["text"],
+      //       contextWindow: 200000,
+      //       maxTokens: 8192,
+      //     },
+      //   ],
+      // },
+    },
+  },
+
+  plugins: {
+    entries: {
+      openshell: {
+        enabled: true,
+        config: {
+          from: "elf-desk-sandbox:latest",
+          mode: "mirror",
+          policy: "__ELF_DESK_POLICY__",
+          providers: ["elf-forge"],
+          autoProviders: false,
+          remoteWorkspaceDir: "/sandbox/workspace",
+          timeoutSeconds: 120,
+        },
+      },
+    },
+  },
+}

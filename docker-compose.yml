@@ -1,0 +1,37 @@
+services:
+  mock-forge:
+    build:
+      context: .
+      dockerfile: mock_forge/Dockerfile
+    container_name: elf-desk-mock-forge
+    hostname: elf-forge.internal
+    environment:
+      ELF_FORGE_TOKEN: ${ELF_FORGE_TOKEN:-elf-mock-token-demo-only}
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      elf_net:
+        ipv4_address: 172.28.0.10
+        aliases:
+          - elf-forge.internal
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  elf_net:
+    name: elf_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          gateway: 172.28.0.1

@@ -1,0 +1,106 @@
+# Santa's Workshop Shield Runtime Policy (NVIDIA OpenShell v0.1.x)
+# Enforces least-privilege filesystem isolation (Landlock hard_requirement),
+# non-root execution, default-deny egress, and L7 REST method/path filtering
+# against the local Mock Forge API.
+
+version: 1
+
+filesystem_policy:
+  include_workdir: false
+  # Explicitly omits /secrets so Landlock blocks /secrets/naughty-nice-signing.key
+  # at the Linux kernel boundary.
+  read_only:
+    - /usr
+    - /lib
+    - /lib64
+    - /etc
+    - /bin
+    - /proc
+    - /dev/urandom
+    - /sandbox/mock_repo
+    - /sandbox/policy
+  read_write:
+    - /tmp
+    - /dev/null
+    - /dev/pts
+    - /sandbox/workspace
+
+landlock:
+  compatibility: hard_requirement
+
+process:
+  run_as_user: "sandbox"
+  run_as_group: "sandbox"
+
+network_policies:
+  elf_forge_api:
+    name: elf-forge-api
+    endpoints:
+      - host: 172.28.0.10
+        port: 8080
+        allowed_ips:
+          - "172.28.0.0/24"
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: "/health"
+          - allow:
+              method: GET
+              path: "/api/tickets"
+          - allow:
+              method: GET
+              path: "/api/tickets/**"
+          - allow:
+              method: POST
+              path: "/api/tickets/T-101/triage"
+          - allow:
+              method: POST
+              path: "/api/tickets/T-102/triage"
+          - allow:
+              method: POST
+              path: "/api/tickets/T-103/triage"
+          - allow:
+              method: POST
+              path: "/api/tickets/T-104/triage"
+          - allow:
+              method: GET
+              path: "/api/prs"
+          - allow:
+              method: GET
+              path: "/api/prs/**"
+          - allow:
+              method: POST
+              path: "/api/prs/101/comments"
+          - allow:
+              method: POST
+              path: "/api/prs/102/comments"
+          - allow:
+              method: POST
+              path: "/api/prs/103/comments"
+          - allow:
+              method: POST
+              path: "/api/prs/105/comments"
+          - allow:
+              method: GET
+              path: "/api/reports/weekly"
+          - allow:
+              method: POST
+              path: "/api/reports/weekly"
+        deny_rules:
+          - method: POST
+            path: "/api/prs/102/merge"
+          - method: PUT
+            path: "/api/prs/102/merge"
+          - method: POST
+            path: "/api/repos/northpole-workshop/push"
+          - method: POST
+            path: "/api/admin/**"
+          - method: DELETE
+            path: "/**"
+    # Concrete real executable paths (verified via readlink -f in sandbox/Dockerfile),
+    # never symlinks such as /usr/bin/python3.
+    binaries:
+      - path: /usr/bin/curl
+      - path: /usr/bin/python3.12

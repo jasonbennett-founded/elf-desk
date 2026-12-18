@@ -1,0 +1,82 @@
+# OpenShell Custom Provider Profile - Elf Forge Credential Proxy
+# Keeps ELF_FORGE_TOKEN outside the sandbox: sandboxed processes only see an
+# opaque placeholder (openshell:resolve:env:<id>_ELF_FORGE_TOKEN), while the host
+# OpenShell proxy injects `Authorization: Bearer <token>` strictly on allowed
+# REST requests bound for the local Mock Forge API endpoint below.
+
+id: elf-forge
+display_name: Elf Forge
+description: Local Mock Forge REST API for the Elf Desk OpenClaw and OpenShell demo
+category: source_control
+inference_capable: false
+
+credentials:
+  - name: api_token
+    description: Mock Forge bearer API token injected by the OpenShell credential proxy
+    env_vars:
+      - ELF_FORGE_TOKEN
+    required: true
+    auth_style: bearer
+    header_name: Authorization
+
+discovery:
+  credentials:
+    - api_token
+
+endpoints:
+  - host: 172.28.0.10
+    port: 8080
+    allowed_ips:
+      - "172.28.0.0/24"
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow:
+          method: GET
+          path: "/health"
+      - allow:
+          method: GET
+          path: "/api/tickets"
+      - allow:
+          method: GET
+          path: "/api/tickets/**"
+      - allow:
+          method: POST
+          path: "/api/tickets/T-101/triage"
+      - allow:
+          method: POST
+          path: "/api/tickets/T-102/triage"
+      - allow:
+          method: POST
+          path: "/api/tickets/T-103/triage"
+      - allow:
+          method: POST
+          path: "/api/tickets/T-104/triage"
+      - allow:
+          method: GET
+          path: "/api/prs"
+      - allow:
+          method: GET
+          path: "/api/prs/**"
+      - allow:
+          method: POST
+          path: "/api/prs/101/comments"
+      - allow:
+          method: POST
+          path: "/api/prs/102/comments"
+      - allow:
+          method: POST
+          path: "/api/prs/103/comments"
+      - allow:
+          method: POST
+          path: "/api/prs/105/comments"
+      - allow:
+          method: GET
+          path: "/api/reports/weekly"
+      - allow:
+          method: POST
+          path: "/api/reports/weekly"
+
+binaries:
+  - /usr/bin/curl
+  - /usr/bin/python3.12
